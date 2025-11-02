@@ -1,0 +1,84 @@
+.button {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  outline: none;
+  position: relative;
+  overflow: hidden;
+  letter-spacing: 0.02em;
+}
+
+.button::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, var(--color-white-overlay-light), transparent);
+  transition: left 0.5s;
+}
+
+.button:hover::before {
+  left: 100%;
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+.primary {
+  background: linear-gradient(135deg, var(--color-board-lighter) 0%, var(--color-board-light) 50%, var(--color-board) 100%);
+  color: var(--color-white);
+  box-shadow: 
+    0 4px 12px var(--color-board-shadow),
+    0 2px 4px var(--color-board-dark),
+    inset 0 1px 0 var(--color-white-overlay-heavy);
+}
+
+.primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, var(--color-board-lighter) 0%, var(--color-board-light) 100%);
+  transform: translateY(-2px);
+  box-shadow: 
+    0 6px 16px var(--color-board-shadow),
+    0 4px 8px var(--color-board),
+    inset 0 1px 0 var(--color-white-overlay-medium);
+}
+
+.primary:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: 
+    0 2px 8px var(--color-board-shadow),
+    inset 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.secondary {
+  background: linear-gradient(135deg, var(--color-board-light) 0%, var(--color-board) 50%, var(--color-board-dark) 100%);
+  color: var(--color-white);
+  box-shadow: 
+    0 4px 12px var(--color-board-shadow),
+    0 2px 4px var(--color-board-dark),
+    inset 0 1px 0 var(--color-white-overlay-heavy);
+}
+
+.secondary:hover:not(:disabled) {
+  background: linear-gradient(135deg, var(--color-board-light) 0%, var(--color-board) 100%);
+  transform: translateY(-2px);
+  box-shadow: 
+    0 6px 16px var(--color-board-shadow),
+    0 4px 8px var(--color-board-dark),
+    inset 0 1px 0 var(--color-white-overlay-medium);
+}
+
+.secondary:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: 
+    0 2px 8px var(--color-board-shadow),
+    inset 0 2px 4px rgba(0, 0, 0, 0.2);
+}
