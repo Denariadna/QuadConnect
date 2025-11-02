@@ -1,34 +1,60 @@
 import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { GameValidator, type ValidationResult } from '@/entities/game'
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [moves, setMoves] = useState('1,2,1,2,3,2')
+  const [result, setResult] = useState<ValidationResult | null>(null)
+  const [error, setError] = useState('')
+
+  const testValidator = () => {
+    try {
+      setError('')
+      const validator = new GameValidator()
+      const movesArray = moves.split(',').map(Number)
+      const validationResult = validator.validate(movesArray)
+      setResult(validationResult)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unknown error')
+      setResult(null)
+    }
+  }
 
   return (
-    <>
+    <div className="app">
+      <h1>Quad Connect - Validator Test</h1>
+      
       <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
+        <label>
+          Введите ходы (через запятую): 
+          <input 
+            type="text" 
+            value={moves} 
+            onChange={(e) => setMoves(e.target.value)}
+            placeholder="1,2,1,2,3,2"
+            style={{ marginLeft: '10px', padding: '5px', width: '200px' }}
+          />
+        </label>
+        <button 
+          onClick={testValidator}
+          style={{ marginLeft: '10px', padding: '5px 10px' }}
+        >
+          Проверить
         </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
       </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
+
+      {error && (
+        <div style={{ color: 'red', marginTop: '10px' }}>
+          ❌ Ошибка: {error}
+        </div>
+      )}
+
+      {result && (
+        <div style={{ marginTop: '20px', textAlign: 'left' }}>
+          <h3>Результат:</h3>
+          <pre>{JSON.stringify(result, null, 2)}</pre>
+        </div>
+      )}
+    </div>
   )
 }
 
