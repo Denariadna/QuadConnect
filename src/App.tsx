@@ -1,6 +1,9 @@
 import { useState, useMemo, useCallback } from 'react'
 import { Button, Cell, Board, BoardGrid } from '@/shared/ui'
 import { GameValidator, PLAYER_1, PLAYER_2, type Position } from '@/entities/game'
+import { usePlayerStore, PlayerNamesForm } from '@/features/player-settings'
+import { useStatisticsStore } from '@/features/game-statistics'
+import { EnhancedGame } from '@/widgets/game-layout'
 import './App.css'
 
 function App() {
@@ -10,8 +13,11 @@ function App() {
   const [winner, setWinner] = useState<typeof PLAYER_1 | typeof PLAYER_2 | null>(null)
   const [winningPositions, setWinningPositions] = useState<Position[]>([])
   const [error, setError] = useState<string>('')
+  const [showNameForm, setShowNameForm] = useState(false)
 
   const validator = useMemo(() => new GameValidator(), [])
+  const { player1Name, player2Name, updatePlayers, isInitialized } = usePlayerStore()
+  const { stats, updateWin, resetStats } = useStatisticsStore(player1Name, player2Name)
 
   // Валидируем moves и получаем состояние доски
   const boardState = useMemo(() => {
@@ -41,6 +47,7 @@ function App() {
         if (lastStep.board_state === 'win' && lastStep.winner) {
           setWinner(lastStep.winner.who)
           setWinningPositions(lastStep.winner.positions)
+          updateWin(lastStep.winner.who)
         } else if (lastStep.board_state === 'draw') {
           setGameStatus('draw')
         }
@@ -52,7 +59,7 @@ function App() {
       setError(errorMessage)
       setTimeout(() => setError(''), 3000)
     }
-  }, [moves, gameStatus, currentPlayer, validator])
+  }, [moves, gameStatus, currentPlayer, validator, updateWin])
 
   const restartGame = () => {
     setMoves([])
@@ -61,6 +68,14 @@ function App() {
     setWinner(null)
     setWinningPositions([])
     setError('')
+  }
+
+  const handleStartGame = () => {
+    setShowNameForm(false)
+  }
+
+  const handleOpenNameForm = () => {
+    setShowNameForm(true)
   }
 
   const getCellState = useCallback((row: number, col: number) => {
@@ -84,6 +99,76 @@ function App() {
     return movesInColumn.length >= 6
   }, [moves])
 
+  if (!isInitialized) {
+    return <div className="app">Загрузка...</div>
+  }
+
+  if (showNameForm) {
+    return (
+      <div className="app">
+        <h1>🎮 Quad Connect</h1>
+        <PlayerNamesForm
+          player1Name={player1Name}
+          player2Name={player2Name}
+          onSave={updatePlayers}
+          onStart={handleStartGame}
+        />
+      </div>
+    )
+  }
+
+  const boardContent = (
+    <Board>
+      <BoardGrid />
+      <div style={{ 
+        display: 'grid', 
+        gridTemplateRows: 'repeat(6, 50px)',
+        gridTemplateColumns: 'repeat(7, 50px)',
+        gap: '5px',
+        position: 'relative',
+        zIndex: 1
+      }}>
+        {Array.from({ length: 6 }).map((_, row) =>
+          Array.from({ length: 7 }).map((_, col) => {
+            const player = getCellState(row, col)
+            const isWinCell = winningPositions.some(([r, c]) => r === row && c === col)
+            
+            return (
+              <Cell
+                key={`${row}-${col}`}
+                player={player}
+                isWinCell={isWinCell}
+              />
+            )
+          })
+        )}
+      </div>
+
+      {/* Кнопки для ходов - 7 колонок */}
+      <div style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(7, 50px)',
+        gap: '5px',
+        marginTop: '10px',
+        justifyContent: 'center'
+      }}>
+        {Array.from({ length: 7 }).map((_, col) => (
+          <Button
+            key={col}
+            onClick={() => handleColumnClick(col + 1)}
+            disabled={gameStatus !== 'pending' || isColumnFull(col + 1)}
+            style={{ 
+              padding: '5px',
+              fontSize: '12px'
+            }}
+          >
+            {col + 1}
+          </Button>
+        ))}
+      </div>
+    </Board>
+  )
+
   return (
     <div className="app">
       <h1>🎮 Quad Connect</h1>
@@ -92,12 +177,12 @@ function App() {
         <div className="game-status">
           {gameStatus === 'pending' && (
             <div className="status-text">
-              Сейчас ходит: <span className="player-name">{currentPlayer === PLAYER_1 ? '🔴 Игрок 1' : '🟡 Игрок 2'}</span>
+              Сейчас ходит: <span className="player-name">{currentPlayer === PLAYER_1 ? `🔴 ${player1Name}` : `🟡 ${player2Name}`}</span>
             </div>
           )}
           {gameStatus === 'win' && (
             <div className="status-text winner">
-              🎉 Победил: <span className="player-name">{winner === PLAYER_1 ? '🔴 Игрок 1' : '🟡 Игрок 2'}</span>
+              🎉 Победил: <span className="player-name">{winner === PLAYER_1 ? `🔴 ${player1Name}` : `🟡 ${player2Name}`}</span>
             </div>
           )}
           {gameStatus === 'draw' && (
@@ -105,9 +190,17 @@ function App() {
           )}
         </div>
         
-        <Button onClick={restartGame} variant="secondary">
-          Новая игра
-        </Button>
+        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'center' }}>
+          <Button onClick={restartGame} variant="secondary">
+            Новая игра
+          </Button>
+          <Button onClick={handleOpenNameForm} variant="secondary">
+            Изменить имена
+          </Button>
+          <Button onClick={resetStats} variant="secondary">
+            Сбросить счёт
+          </Button>
+        </div>
       </div>
 
       {error && (
@@ -117,55 +210,14 @@ function App() {
       )}
 
       <div className="board-container">
-        <Board>
-        <BoardGrid />
-        <div style={{ 
-          display: 'grid', 
-          gridTemplateRows: 'repeat(6, 50px)',
-          gridTemplateColumns: 'repeat(7, 50px)',
-          gap: '5px',
-          position: 'relative',
-          zIndex: 1
-        }}>
-          {Array.from({ length: 6 }).map((_, row) =>
-            Array.from({ length: 7 }).map((_, col) => {
-              const player = getCellState(row, col)
-              const isWinCell = winningPositions.some(([r, c]) => r === row && c === col)
-              
-              return (
-                <Cell
-                  key={`${row}-${col}`}
-                  player={player}
-                  isWinCell={isWinCell}
-                />
-              )
-            })
-          )}
-        </div>
-
-        {/* Кнопки для ходов - 7 колонок */}
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(7, 50px)',
-          gap: '5px',
-          marginTop: '10px',
-          justifyContent: 'center'
-        }}>
-          {Array.from({ length: 7 }).map((_, col) => (
-            <Button
-              key={col}
-              onClick={() => handleColumnClick(col + 1)}
-              disabled={gameStatus !== 'pending' || isColumnFull(col + 1)}
-              style={{ 
-                padding: '5px',
-                fontSize: '12px'
-              }}
-            >
-              {col + 1}
-            </Button>
-          ))}
-        </div>
-        </Board>
+        <EnhancedGame
+          board={boardContent}
+          player1Stats={stats.player1}
+          player2Stats={stats.player2}
+          currentPlayer={currentPlayer}
+          winner={winner}
+          onResetStats={resetStats}
+        />
       </div>
     </div>
   )
