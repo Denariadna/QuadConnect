@@ -23,4 +23,4 @@ export const WIN_DIRECTIONS = [
 
 // Ограничения по ходам
 export const MIN_COLUMN = 1;
-export const MAX_COLUMN = 6;
+export const MAX_COLUMN = 7;
