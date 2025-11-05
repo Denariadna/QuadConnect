@@ -58,6 +58,12 @@
       inset 0 -2px 4px rgba(0, 0, 0, 0.2),
       inset 0 2px 4px var(--color-white-overlay-heavy);
   }
+
+  .chip.ghost {
+    opacity: 0.45;
+    transform: scale(1);
+    filter: saturate(75%);
+  }
   
   .chip.win.player_1 {
     animation: pulse 1.5s infinite, glowRed 2s infinite;

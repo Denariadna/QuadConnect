@@ -6,16 +6,17 @@ interface CellProps {
   isWinCell?: boolean
   onClick?: () => void
   isClickable?: boolean
+  isGhost?: boolean
 }
 
-export const Cell = ({ player, isWinCell = false, onClick, isClickable = false }: CellProps) => {
+export const Cell = ({ player, isWinCell = false, onClick, isClickable = false, isGhost = false }: CellProps) => {
   return (
     <div 
       className={`${styles.cell} ${isClickable ? styles.clickable : ''}`}
       onClick={isClickable ? onClick : undefined}
     >
       <div 
-        className={`${styles.chip} ${player ? styles[player] : ''} ${isWinCell && player ? styles.win : ''}`}
+        className={`${styles.chip} ${player ? styles[player] : ''} ${isWinCell && player ? styles.win : ''} ${isGhost ? styles.ghost : ''}`}
       />
     </div>
   )
